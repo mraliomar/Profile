@@ -2,66 +2,730 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بطاقة التعريف الرقمية</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#05070d">
+    <title>بطاقة التعريف الرقمية | Root</title>
+
+    <!-- مكتبة الأيقونات -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- الخطوط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root {
+            --cyan: #38bdf8;
+            --cyan-2: #22d3ee;
+            --violet: #8b5cf6;
+            --bg: #05070d;
+            --snap: #FFFC00;
+            --wa: #25D366;
+            --card-bg: rgba(9, 14, 26, 0.85);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; overflow-x: hidden; }
+
         body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            display: flex; justify-content: center; align-items: center; min-height: 100vh; color: white;
+            font-family: 'Cairo', Tahoma, sans-serif;
+            background: var(--bg);
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100dvh; /* حل مشكلة شريط العنوان في الهواتف */
+            padding: max(15px, env(safe-area-inset-top)) 15px max(15px, env(safe-area-inset-bottom));
+            position: relative;
         }
+
+        /* ===== خلفية المطر الرقمي ===== */
+        #matrix {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.12), transparent 45%);
+            z-index: 0;
+            pointer-events: none;
+            animation: aurora 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes aurora {
+            0% { transform: scale(1) translateY(0); }
+            100% { transform: scale(1.1) translateY(-15px); }
+        }
+
+        /* ===== البطاقة الرئيسية ===== */
         .card {
-            background: rgba(255, 255, 255, 0.03);
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 400px;
+            padding: clamp(25px, 5vw, 40px) clamp(15px, 4vw, 25px) clamp(20px, 4vw, 30px);
+            border-radius: 30px;
+            background: var(--card-bg);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 30px; padding: 40px 20px; width: 90%; max-width: 360px;
-            text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: cardIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            margin: auto; /* لضمان التمركز العمودي */
         }
-        .profile-container {
-            position: relative; width: 130px; height: 130px; margin: 0 auto 20px;
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: none; }
         }
-        .profile-img {
-            width: 100%; height: 100%; border-radius: 50%; 
-            border: 4px solid #38bdf8; object-fit: cover;
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+
+        /* إطار متدرج متحرك */
+        @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 30px;
+            padding: 1.5px;
+            background: conic-gradient(from var(--angle),
+                transparent 0%,
+                var(--cyan) 15%,
+                transparent 30%,
+                var(--violet) 55%,
+                transparent 70%,
+                var(--cyan-2) 90%,
+                transparent 100%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rotateBorder 8s linear infinite;
+            pointer-events: none;
         }
-        h2 { margin-bottom: 8px; font-size: 1.6rem; color: #fff; }
-        .tag { font-size: 0.85rem; color: #38bdf8; margin-bottom: 25px; display: block; font-weight: 600; }
-        .links { display: flex; flex-direction: column; gap: 12px; }
+
+        @keyframes rotateBorder { to { --angle: 360deg; } }
+
+        /* ===== الصورة الشخصية (تم ضبط حجمها) ===== */
+        .avatar-wrap {
+            position: relative;
+            width: clamp(110px, 30vw, 140px);
+            height: clamp(110px, 30vw, 140px);
+            margin: 0 auto 15px;
+            flex-shrink: 0;
+        }
+
+        .avatar-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--cyan), var(--violet), var(--cyan-2), var(--cyan));
+            animation: rotateBorder2 6s linear infinite;
+            filter: blur(1px);
+            opacity: 0.8;
+        }
+
+        @keyframes rotateBorder2 { to { transform: rotate(360deg); } }
+
+        .avatar-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.3), transparent 70%);
+            animation: pulseGlow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; transform: scale(0.95); }
+            50% { opacity: 0.9; transform: scale(1.05); }
+        }
+
+        .avatar {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 20%; /* لضبط ظهور الوجه */
+            border: 4px solid #0b1120;
+            display: block;
+            z-index: 2;
+            transition: transform 0.4s ease, filter 0.4s;
+        }
+
+        .avatar-wrap:hover .avatar {
+            transform: scale(1.05);
+            filter: saturate(1.15) contrast(1.05);
+        }
+
+        /* شارة التحقق */
+        .verified {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--cyan), #0284c7);
+            border: 3px solid #0b1120;
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            color: #04121f;
+            z-index: 3;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+            animation: pop 0.6s 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+        }
+
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+        /* نقطة الحالة */
+        .status-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 3px solid #0b1120;
+            z-index: 3;
+            box-shadow: 0 0 12px #22c55e;
+        }
+
+        /* ===== النصوص ===== */
+        h1 {
+            font-size: clamp(1.3rem, 5vw, 1.6rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, #fff, #bae6fd, #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shineText 4s linear infinite;
+            margin-bottom: 6px;
+        }
+
+        @keyframes shineText { to { background-position: 200% center; } }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.7rem, 2.5vw, 0.8rem);
+            font-weight: 700;
+            color: var(--cyan);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 5px 12px;
+            border-radius: 99px;
+            margin-bottom: 15px;
+        }
+
+        .tag i { font-size: 0.65rem; animation: blink 1.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        /* ===== الطرفية (تم تثبيت الارتفاع لمنع الاهتزاز) ===== */
+        .terminal {
+            direction: ltr; /* تصحيح اتجاه النص الإنجليزي */
+            text-align: left;
+            background: rgba(2, 6, 15, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.05);
+            flex-shrink: 0;
+        }
+
+        .term-head {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+        .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+        
+        .term-title {
+            margin-left: auto;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.65rem;
+            color: #64748b;
+            letter-spacing: 0.5px;
+        }
+
+        .term-body {
+            padding: 12px 15px;
+            font-family: 'Share Tech Mono', 'Cairo', monospace;
+            font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+            line-height: 1.8;
+            height: 160px; /* ارتفاع ثابت يمنع قفز الأزرار */
+            overflow-y: auto; /* السماح بالتمرير إذا زاد النص */
+            overflow-x: hidden;
+        }
+
+        /* شريط تمرير مخصص للطرفية */
+        .term-body::-webkit-scrollbar { width: 4px; }
+        .term-body::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 4px; }
+
+        .term-body .line { margin-bottom: 2px; }
+        .term-body .cmd { color: #4ade80; }
+        .term-body .warn { color: #fbbf24; }
+        
+        /* تنسيق خاص للنص العربي داخل الطرفية */
+        .term-body .quote {
+            direction: rtl;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 800;
+            font-size: clamp(0.85rem, 3vw, 0.95rem);
+            background: linear-gradient(90deg, var(--cyan), var(--cyan-2), var(--violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 8px;
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+        }
+
+        .caret {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: var(--cyan);
+            vertical-align: -2px;
+            animation: blinkCaret 0.8s steps(1) infinite;
+            box-shadow: 0 0 10px var(--cyan);
+        }
+
+        @keyframes blinkCaret { 50% { opacity: 0; } }
+
+        /* ===== شريط الحماية ===== */
+        .security-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: clamp(0.7rem, 2.5vw, 0.78rem);
+            color: #94a3b8;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--cyan), var(--cyan-2), #22c55e);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+            transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* ===== الأزرار ===== */
+        .links { display: flex; flex-direction: column; gap: 10px; }
+
         .link-btn {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 14px 20px; border-radius: 15px; text-decoration: none; color: white;
-            font-weight: 600; transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: clamp(12px, 3vw, 15px) clamp(15px, 4vw, 20px);
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: clamp(0.85rem, 3vw, 0.95rem);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
-        .snapchat { background: #FFFC00; color: #000; }
-        .whatsapp { background: #25D366; }
-        .phone { background: #0ea5e9; }
+
+        .link-btn i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .link-btn:hover { transform: translateY(-3px) scale(1.01); }
+        .link-btn:hover i { transform: scale(1.2) rotate(-8deg); }
+        .link-btn:active { transform: translateY(0) scale(0.98); }
+
+        .phone { background: linear-gradient(135deg, #0ea5e9, #0369a1); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3); }
+        .whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3); }
+        .snapchat { background: linear-gradient(135deg, #FFFC00, #f2e600); color: #111; box-shadow: 0 8px 20px rgba(255, 252, 0, 0.2); }
+
+        /* ===== أزرار سريعة ===== */
+        .quick {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .chip {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: clamp(0.7rem, 2.5vw, 0.8rem);
+            font-weight: 700;
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: 0.3s;
+            -webkit-tap-highlight-color: transparent;
+            font-family: inherit;
+        }
+
+        .chip:hover {
+            color: var(--cyan);
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .chip:active { transform: scale(0.96); }
+
+        /* ===== التذييل ===== */
+        .footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: clamp(0.65rem, 2vw, 0.75rem);
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .footer i { color: #22c55e; }
+
+        /* ===== التنبيه ===== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translate(-50%, 20px);
+            background: rgba(10, 16, 30, 0.98);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s ease;
+            z-index: 999;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 189, 248, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+        .toast i { color: var(--cyan); }
+
+        /* ===== استعلامات الوسائط ===== */
+        @media (max-height: 700px) {
+            .card { padding: 20px 15px 15px; }
+            .avatar-wrap { width: 90px; height: 90px; margin-bottom: 10px; }
+            .term-body { height: 130px; }
+            .link-btn { padding: 10px 15px; }
+            h1 { font-size: 1.2rem; }
+            .tag { margin-bottom: 10px; }
+            .security-bar { margin-bottom: 15px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <div class="profile-container">
-            <img src="profile.jpg" alt="Profile" class="profile-img">
-        </div>
-        
-        <h2>مرحباً بك</h2>
-        <span class="tag">تواصل معي مباشرة</span>
+    <!-- خلفية المطر الرقمي -->
+    <canvas id="matrix"></canvas>
 
-        <div class="links">
-            <a href="tel:+966534010925" class="link-btn phone">
-                <span>اتصال مباشر</span> <i class="fas fa-phone-alt"></i>
-            </a>
-            <a href="https://wa.me/966534010925" class="link-btn whatsapp">
-                <span>مراسلة واتساب</span> <i class="fab fa-whatsapp"></i>
-            </a>
-            <a href="https://www.snapchat.com/add/amoory414" class="link-btn snapchat">
-                <span>إضافة سناب شات</span> <i class="fab fa-snapchat-ghost"></i>
-            </a>
+    <main class="card" id="card">
+        
+        <!-- ===== الصورة الشخصية ===== -->
+        <div class="avatar-wrap">
+            <!-- 
+                ⚠️ هام جداً: 
+                قم بحفظ الصورة التي أرفقتها في نفس مجلد هذا الملف باسم profile.jpg
+                أو استبدل الرابط التالي برابط مباشر للصورة.
+            -->
+            <img src="https://i.ibb.co/TBWGtHNX/IMG.png" 
+                 alt="الصورة الشخصية" 
+                 class="avatar" 
+                 id="avatar"
+                 onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22><stop offset=%220%22 stop-color=%22%2338bdf8%22/><stop offset=%221%22 stop-color=%22%238b5cf6%22/></linearGradient></defs><rect width=%22300%22 height=%22300%22 fill=%22%230b1120%22/><circle cx=%22150%22 cy=%22115%22 r=%2252%22 fill=%22url(%23g)%22/><ellipse cx=%22150%22 cy=%22265%22 rx=%2290%22 ry=%2780%22 fill=%22url(%23g)%22/></svg>';">
+            
+            <span class="status-dot" title="متصل الآن"></span>
+            <span class="verified" title="حساب موثّق"><i class="fas fa-check"></i></span>
         </div>
-    </div>
+
+        <!-- ✏️ عدّل الاسم من هنا -->
+        <h1>مرحباً بك</h1>
+        <span class="tag"><i class="fas fa-circle"></i> متاح للتواصل الآن</span>
+
+        <!-- ===== الطرفية ===== -->
+        <section class="terminal">
+            <div class="term-head">
+                <span class="dot r"></span>
+                <span class="dot y"></span>
+                <span class="dot g"></span>
+                <span class="term-title">root@secure:~#</span>
+            </div>
+            <div class="term-body" id="termBody"></div>
+        </section>
+
+        <!-- ===== شريط الحماية ===== -->
+        <div class="security-bar">
+            <span><i class="fas fa-shield-halved"></i> مستوى الحماية</span>
+            <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+            <span id="barNum">0%</span>
+        </div>
+
+        <!-- ===== أزرار التواصل ===== -->
+        <nav class="links">
+            <a href="tel:+966534010925" class="link-btn phone">
+                <span>اتصال مباشر</span>
+                <i class="fas fa-phone-alt"></i>
+            </a>
+
+            <a href="https://wa.me/966534010925" target="_blank" rel="noopener" class="link-btn whatsapp">
+                <span>مراسلة واتساب</span>
+                <i class="fab fa-whatsapp"></i>
+            </a>
+
+            <a href="https://www.snapchat.com/add/amoory414" target="_blank" rel="noopener" class="link-btn snapchat">
+                <span>إضافة سناب شات</span>
+                <i class="fab fa-snapchat-ghost"></i>
+            </a>
+        </nav>
+
+        <!-- ===== إجراءات سريعة ===== -->
+        <div class="quick">
+            <button class="chip" id="copyBtn"><i class="fas fa-copy"></i> نسخ الرقم</button>
+            <button class="chip" id="shareBtn"><i class="fas fa-share-nodes"></i> مشاركة البطاقة</button>
+        </div>
+
+        <!-- ===== التذييل ===== -->
+        <div class="footer">
+            <i class="fas fa-lock"></i>
+            <span>اتصال مشفّر · جميع الحقوق محفوظة © 2026</span>
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast"><i class="fas fa-circle-check"></i><span id="toastMsg"></span></div>
+
+    <script>
+        /* ============ 1) خلفية المطر الرقمي ============ */
+        (function matrixRain() {
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            const fontSize = 14;
+            let cols, drops;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                cols = Math.ceil(canvas.width / fontSize);
+                drops = Array(cols).fill(1);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const chars = '01ABCDEF#@$%&*/<>{}[]0101ROOTSECURE01'.split('');
+
+            function draw() {
+                ctx.fillStyle = 'rgba(5, 7, 13, 0.1)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < cols; i++) {
+                    const ch = chars[(Math.random() * chars.length) | 0];
+                    const y = drops[i] * fontSize;
+
+                    ctx.fillStyle = Math.random() > 0.98 ? '#e0f2fe' : '#0ea5e9';
+                    ctx.fillText(ch, i * fontSize, y);
+
+                    if (y > canvas.height && Math.random() > 0.97) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 50);
+        })();
+
+        /* ============ 2) الآلة الكاتبة ============ */
+        (function typewriter() {
+            const box = document.getElementById('termBody');
+
+            const lines = [
+                { text: '> initializing secure channel ... OK', cls: 'cmd', speed: 25 },
+                { text: '> scanning vulnerabilities ... 0 found', cls: 'cmd', speed: 25 },
+                { text: '> encryption: AES-256 — ACTIVE', cls: 'warn', speed: 25 },
+                { text: 'نحن الكود، ونحن الكلمة الأخيرة.', cls: 'quote', speed: 60 },
+                { text: 'نحن Root الحقيقي في هذا العالم الرقمي.', cls: 'quote', speed: 60 }
+            ];
+
+            let li = 0;
+
+            function typeLine() {
+                if (li >= lines.length) { finish(); return; }
+
+                const cfg = lines[li];
+                const el = document.createElement('div');
+                el.className = 'line ' + cfg.cls;
+                box.appendChild(el);
+
+                const caret = document.createElement('span');
+                caret.className = 'caret';
+                el.appendChild(caret);
+
+                let ci = 0;
+                const timer = setInterval(() => {
+                    if (ci < cfg.text.length) {
+                        caret.insertAdjacentText('beforebegin', cfg.text.charAt(ci));
+                        ci++;
+                    } else {
+                        clearInterval(timer);
+                        caret.remove();
+                        li++;
+                        setTimeout(typeLine, cfg.cls === 'quote' ? 400 : 150);
+                    }
+                }, cfg.speed);
+            }
+
+            function finish() {
+                const fill = document.getElementById('barFill');
+                const num = document.getElementById('barNum');
+                fill.style.width = '100%';
+                let n = 0;
+                const t = setInterval(() => {
+                    n += 2;
+                    if (n >= 100) { n = 100; clearInterval(t); }
+                    num.textContent = n + '%';
+                }, 30);
+            }
+
+            setTimeout(typeLine, 800);
+        })();
+
+        /* ============ 3) موجة الضغط ============ */
+        document.querySelectorAll('.link-btn, .chip').forEach(el => {
+            el.addEventListener('pointerdown', function(e) {
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const span = document.createElement('span');
+                span.className = 'ripple';
+                span.style.width = span.style.height = size + 'px';
+                span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                this.appendChild(span);
+                setTimeout(() => span.remove(), 600);
+            });
+        });
+
+        /* ============ 4) التنبيه ============ */
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        let toastTimer;
+
+        function showToast(msg) {
+            toastMsg.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        /* ============ 5) نسخ الرقم ============ */
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            const phone = '+966534010925';
+            try {
+                await navigator.clipboard.writeText(phone);
+                showToast('تم نسخ الرقم بنجاح');
+            } catch (err) {
+                const tmp = document.createElement('textarea');
+                tmp.value = phone;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                tmp.remove();
+                showToast('تم نسخ الرقم بنجاح');
+            }
+        });
+
+        /* ============ 6) مشاركة البطاقة ============ */
+        document.getElementById('shareBtn').addEventListener('click', async () => {
+            const data = { title: 'بطاقة التعريف الرقمية', text: 'تواصل معي مباشرة', url: window.location.href };
+            if (navigator.share) {
+                try { await navigator.share(data); } catch (e) {}
+            } else {
+                try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    showToast('تم نسخ رابط البطاقة');
+                } catch (e) { showToast('انسخ الرابط من شريط العنوان'); }
+            }
+        });
+
+        /* ============ 7) تأثير الإمالة (للكمبيوتر فقط) ============ */
+        (function tilt() {
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            const card = document.getElementById('card');
+            let raf = null;
+            card.addEventListener('mousemove', e => {
+                if (raf) return;
+                raf = requestAnimationFrame(() => {
+                    const r = card.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width - 0.5;
+                    const y = (e.clientY - r.top) / r.height - 0.5;
+                    card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-3px)`;
+                    card.style.boxShadow = `0 30px 70px rgba(0,0,0,.85), ${-x * 20}px ${-y * 20}px 50px rgba(56,189,248,.15)`;
+                    raf = null;
+                });
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+                card.style.boxShadow = '';
+            });
+        })();
+    </script>
 
 </body>
 </html>
-
